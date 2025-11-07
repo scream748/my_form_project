@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CNS Profile — Form</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#fff; --accent:#0d6efd; --muted:#6c757d;
+    --success:#1f8a3d; --radius:10px; --gap:14px; --maxw:880px;
+  }
+  html,body{height:100%;margin:0;font-family:Inter, Roboto, Arial, sans-serif;background:var(--bg);color:#222;}
+  .page {max-width:var(--maxw);margin:28px auto;padding:18px;}
+  .card{background:var(--card);border-radius:var(--radius);box-shadow:0 6px 18px rgba(20,20,30,0.06);padding:18px; margin-bottom:18px;}
+  h1{margin:6px 0 12px;font-size:20px;text-align:center;}
+  h2{font-size:16px;margin:0 0 10px;color:var(--accent);border-bottom:2px solid rgba(13,110,253,0.08);padding-bottom:6px;}
+  form{display:flex;flex-direction:column;gap:18px;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .col{flex:1 1 220px;min-width:180px;}
+  label{display:block;font-size:13px;margin-bottom:6px;font-weight:600;}
+  .hint{font-size:12px;color:var(--muted);margin-top:6px;}
+  input[type="text"],input[type="email"],input[type="number"],select{
+    width:100%;padding:10px;border-radius:8px;border:1px solid #d8dbe0;font-size:14px;box-sizing:border-box;
+  }
+  input[type="number"]::-webkit-outer-spin-button,input[type="number"]::-webkit-inner-spin-button{margin:0;}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;}
+  .btn{background:var(--accent);color:#fff;padding:12px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:600;}
+  .btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(13,110,253,0.12);}
+  .link-btn{background:#eef5ff;color:var(--accent);padding:8px 10px;border-radius:8px;border:1px solid rgba(13,110,253,0.06);cursor:pointer;font-size:13px;}
+  .small{font-size:13px;color:var(--muted);}
+  .devices{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;}
+  .device{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;background:#fafafa;border:1px solid #f0f2f5;cursor:pointer;user-select:none;}
+  .device .ico{font-size:18px}
+  .external{display:flex;gap:8px;align-items:center;}
+  .external a{display:inline-block;padding:6px 8px;border-radius:8px;background:#fff;border:1px solid #eee;color:var(--accent);text-decoration:none;font-weight:600;}
+  .footer-note{text-align:center;color:var(--muted);font-size:13px;margin-top:8px;}
+  @media (max-width:720px){
+    .row{flex-direction:column;}
+    .col{min-width:100%;}
+  }
+  .tt {position:relative;display:inline-block;}
+  .tt .tttext{visibility:hidden;width:220px;background:#333;color:#fff;text-align:center;padding:8px;border-radius:6px;position:absolute;z-index:50;bottom:125%;left:50%;transform:translateX(-50%);opacity:0;transition:opacity .18s}
+  .tt:hover .tttext{visibility:visible;opacity:1}
+  .modal{position:fixed;left:0;top:0;width:100%;height:100%;display:none;align-items:center;justify-content:center;background:rgba(8,10,15,0.45);z-index:80}
+  .modal .box{background:#fff;padding:16px;border-radius:12px;max-width:520px;width:92%}
+  .modal.show{display:flex}
+  .summary{padding:12px;border-radius:8px;background:#f7fff7;border-left:4px solid var(--success);color:#043b16}
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="card">
+    <h1>Generate CNS Profile</h1>
+    <p class="small" style="text-align:center;margin:6px 0 0;">Минималистичная форма для сбора метрик — отправка в облачное хранилище</p>
+  </div>
+
+  <form id="cnsForm" class="card" autocomplete="off">
+    <!-- Общая информация -->
+    <div id="generalBlock">
+      <h2>Общая информация</h2>
+      <div id="aliasSection">
+        <div class="row">
+          <div class="col">
+            <label for="alias">Псевдоним (обязательно, до 10 символов)</label>
+            <input id="alias" name="alias" type="text" maxlength="10" placeholder="Например: Neo" required>
+            <div class="hint">Максимум 10 символов. Используется для анонимных отчётов.</div>
+          </div>
+          <div class="col">
+            <label for="email">E-mail</label>
+            <input id="email" name="email" type="email" placeholder="you@example.com" required>
+            <div class="hint">Адрес для уведомлений (если аноним — укажи).</div>
+          </div>
+        </div>
+      </div>
+      <div id="authHint" style="display:none;" class="small">
+        Ваш отчёт будет отправлен на e-mail аккаунта. Дополнительная информация не требуется.
+      </div>
+    </div>
+
+    <!-- Anxiety Profile -->
+    <div>
+      <h2>Anxiety Profile (Стресс / Тревога)</h2>
+      <div class="row">
+        <div class="col"><label for="gad7">GAD-7 (0–21)</label><input id="gad7" name="gad7" type="number" min="0" max="21" step="1"></div>
+        <div class="col"><label for="pss">PSS (0–56)</label><input id="pss" name="pss" type="number" min="0" max="56" step="1"></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>Night HRV (мс) <span class="tt">🐀<span class="tttext">Ночью — HRV из вашего трекера.</span></span></label><input name="night_hrv" type="number" min="0" max="500"></div>
+        <div class="col"><label>Resting HR (уд/мин) <span class="tt">⌚<span class="tttext">Пульс в покое (утро).</span></span></label><input name="resting_hr" type="number" min="30" max="200"></div>
+      </div>
+      <div class="small">[Тесты] <button type="button" class="link-btn" data-url="https://www.physionet.org/about/">Пройти тест тревожности</button></div>
+    </div>
+
+    <!-- Cognitive Profile -->
+    <div>
+      <h2>Cognitive Profile (Внимание / Память)</h2>
+      <div class="row">
+        <div class="col"><label>CFQ25 (0–99)</label><input name="cfq25" type="number" min="0" max="99"></div>
+        <div class="col"><label>Digit Span (баллы)</label><input name="digit_span" type="number" min="0" max="20"></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>Morning HRV (мс) <span class="tt">⌚<span class="tttext">Утренний HRV — взять из трекера.</span></span></label><input name="morning_hrv" type="number" min="0" max="500"></div>
+        <div class="col"><label>Reaction time (ms) <span class="tt">🐀<span class="tttext">Измерить онлайн (ссылка ниже).</span></span></label><input name="reaction_time" type="number" min="100" max="2000"></div>
+      </div>
+      <div class="small">[Тесты] <button type="button" class="link-btn" data-url="https://www.humanbenchmark.com/tests/reactiontime">Reaction test</button></div>
+    </div>
+
+    <!-- Calm Profile -->
+    <div>
+      <h2>Calm Profile (Сон / Восстановление)</h2>
+      <div class="row">
+        <div class="col"><label>Sleep Efficiency (%)</label><input name="sleep_efficiency" type="number" min="0" max="100" step="0.1"></div>
+        <div class="col"><label>REM Sleep (%)</label><input name="rem_sleep" type="number" min="0" max="100" step="0.1"></div>
+      </div>
+      <div class="row">
+        <div class="col"><label>WASO (мин)</label><input name="waso" type="number" min="0" max="600"></div>
+        <div class="col"><label>Sleep Fragmentation (балл)</label><input name="sleep_fragmentation" type="number" min="0" max="100"></div>
+      </div>
+      <div class="small">
+        Инструкции по выгрузке данных:
+        <div class="devices" style="margin-top:8px;">
+          <div class="device" data-device="apple"><div class="ico"></div><div style="font-size:13px">Apple Health</div></div>
+          <div class="device" data-device="fitbit"><div class="ico">🔷</div><div style="font-size:13px">Fitbit</div></div>
+          <div class="device" data-device="oura"><div class="ico">💍</div><div style="font-size:13px">Oura</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Summary / Submit -->
+    <div class="card" style="padding:14px;">
+      <h2>Резюме и отправка</h2>
+      <div class="row">
+        <div class="col"><label>Комментарий (опционально)</label><input name="comment" type="text" maxlength="200"></div>
+        <div class="col" style="align-self:center;"><button type="submit" class="btn">Generate CNS Profile</button></div>
+      </div>
+      <div style="margin-top:10px;" class="small">После отправки появится сообщение о том, что отчёт будет отправлен в течение 48 часов.</div>
+      <div id="resultMessage" style="margin-top:12px;"></div>
+    </div>
+
+  </form>
+</div>
+
+<!-- Modal -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="box">
+    <h3 id="modalTitle">Инструкция</h3>
+    <div id="modalContent" style="margin-top:8px;font-size:14px;color:#333"></div>
+    <div style="text-align:right;margin-top:12px;">
+      <button class="btn ghost" id="closeModal">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function init(){
+  const form = document.getElementById('cnsForm');
+
+  // devices modal
+  const deviceTips = {
+    apple: "Apple Health: Открой Health → Экспорт данных.",
+    fitbit: "Fitbit: Экспорт данных на сайте Fitbit.",
+    oura: "Oura: Экспорт данных в приложении Oura."
+  };
+  document.querySelectorAll('.device').forEach(el=>{
+    el.addEventListener('click', ()=>{
+      const d = el.dataset.device;
+      showModal(d.charAt(0).toUpperCase()+d.slice(1), deviceTips[d]||'');
+    });
+  });
+  document.getElementById('closeModal').addEventListener('click', ()=> hideModal());
+
+  // form submission через Flask /submit
+  form.addEventListener('submit', async (e)=>{
+    e.preventDefault();
+    const fd = new FormData(form);
+    const obj = {};
+    for(const [k,v] of fd.entries()) obj[k] = v;
+
+    showResult("⏳ Отправка данных...", false);
+
+    try{
+      const res = await fetch("/submit", {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(obj)
+      });
+      const data = await res.json();
+      if(data.status==='ok'){
+        showResult("✅ Отчёт отправлен!", false, true);
+        form.reset();
+      } else {
+        showResult("Ошибка: "+data.message,true);
+      }
+    } catch(err){
+      showResult("Ошибка сети: "+err.message,true);
+    }
+  });
+
+  function showModal(title, content){
+    const modal = document.getElementById('modal');
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalContent').innerText = content;
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden','false');
+  }
+  function hideModal(){
+    const modal = document.getElementById('modal');
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden','true');
+  }
+  window.showModal = showModal;
+})();
+
+function showResult(msg,isError=false,isSuccess=false){
+  const el = document.getElementById('resultMessage');
+  if(isSuccess){
+    el.innerHTML = '<div class="summary">'+ msg.replace(/\n/g,'<br>') +'</div>';
+  } else {
+    el.textContent = msg;
+    el.style.color = isError?'crimson':'#666';
+  }
+  el.scrollIntoView({behavior:'smooth',block:'center'});
+}
+</script>
+</body>
+</html>
